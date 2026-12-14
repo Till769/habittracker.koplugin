@@ -3,6 +3,7 @@ local HorizontalGroup = require("ui/widget/horizontalgroup")
 local VerticalGroup = require("ui/widget/verticalgroup")
 local InputContainer = require("ui/widget/container/inputcontainer")
 local FrameContainer = require("ui/widget/container/framecontainer")
+local HabitButton = require("habitbutton")
 local CenterContainer = require("ui/widget/container/centercontainer")
 local LeftContainer = require("ui/widget/container/leftcontainer")
 local LineWidget = require("ui/widget/linewidget")
@@ -175,25 +176,25 @@ local function genHabitRow(habit, cols)
                 genLineWidget(cols.line_width, header_height)
             })
         end
+
+        local done = habit.done[cols.days[i].key]
+        local button = HabitButton:new{
+            size        = header_height,
+            checked     = done,        -- hier den gespeicherten Zustand einsetzen
+            show_parent = self,         -- dein angezeigtes Top-Level-Widget
+            callback    = function(checked)
+            end,
+        }
+
         table.insert(habitRow, FrameContainer:new{
             padding = 0,
             bordersize = 0,
             CenterContainer:new{
                 dimen = Geom:new{ w = cols.column_width, h = header_height },
-                FrameContainer:new {
-                    bordersize = 0,
-                    InputContainer:new{
-                        dimen = Geom:new { w = header_height, h = header_height },
-                        LineWidget:new {
-                            background = Blitbuffer.COLOR_DARK_GRAY,
-                            dimen = Geom:new {
-                                w = header_height, h = header_height
-                            }
-                        }
-                    }
-                },
-            }
+                button,
+            },
         })
+
     end
 
     table.insert(habitRow, FrameContainer:new {
