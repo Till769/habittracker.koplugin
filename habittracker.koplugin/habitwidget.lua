@@ -168,7 +168,14 @@ local function genHabitRow(habit, cols, parent)
 	table.insert(
 		habitRow,
 		genDayCells(cols, function(day)
-			return HabitButton:new({ size = cols.column_heigth, checked = habit.done[day.key], show_parent = parent })
+			return HabitButton:new({
+				size = cols.column_heigth,
+				checked = habit.done[day.key],
+				show_parent = parent,
+				callback = function(checked)
+					habit.done[day.key] = checked and true or nil
+				end,
+			})
 		end)
 	)
 
