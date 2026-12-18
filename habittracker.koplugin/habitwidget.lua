@@ -44,6 +44,15 @@ local function genLineWidget(width, height)
 	})
 end
 
+local function genLineBox(p_left, p_right, width, heigth)
+	return FrameContainer:new({
+		padding_left = p_left,
+		padding_right = p_right,
+		bordersize = 0,
+		genLineWidget(width, heigth),
+	})
+end
+
 local function genWeekdayLabels(today_wday)
 	local day_indices = {}
 
@@ -97,12 +106,7 @@ local function genDayCells(cols, makeCell)
 	for i = 1, 7 do
 		table.insert(
 			cells,
-			FrameContainer:new({
-				padding_left = i == 1 and 0 or cols.line_padding,
-				padding_right = cols.line_padding,
-				bordersize = 0,
-				genLineWidget(cols.line_width, cols.column_heigth),
-			})
+			genLineBox(i == 1 and 0 or cols.line_padding, cols.line_padding, cols.line_width, cols.column_heigth)
 		)
 		table.insert(
 			cells,
@@ -117,17 +121,20 @@ local function genDayCells(cols, makeCell)
 		)
 	end
 
-	table.insert(
-		cells,
-		FrameContainer:new({
-			padding_left = cols.line_padding,
-			padding_right = 0,
-			bordersize = 0,
-			genLineWidget(cols.line_width, cols.column_heigth),
-		})
-	)
+	table.insert(cells, genLineBox(cols.line_padding, 0, cols.line_width, cols.column_heigth))
 
 	return cells
+end
+
+local function genHabitCell(text, cols)
+	return FrameContainer:new({
+		padding = 0,
+		bordersize = 0,
+		LeftContainer:new({
+			dimen = Geom:new({ w = cols.habits_width, h = cols.column_heigth }),
+			text,
+		}),
+	})
 end
 
 local function genHabitHeader(cols)
@@ -137,17 +144,7 @@ local function genHabitHeader(cols)
 		face = Font:getFace("smallinfofont"),
 	})
 
-	table.insert(
-		header,
-		FrameContainer:new({
-			padding = 0,
-			bordersize = 0,
-			LeftContainer:new({
-				dimen = Geom:new({ w = cols.habits_width, h = cols.column_heigth }),
-				habit_text,
-			}),
-		})
-	)
+	table.insert(header, genHabitCell(habit_text, cols))
 
 	table.insert(
 		header,
@@ -166,17 +163,7 @@ local function genHabitRow(habit, cols, parent)
 		face = Font:getFace("smallinfofont"),
 	})
 
-	table.insert(
-		habitRow,
-		FrameContainer:new({
-			padding = 0,
-			bordersize = 0,
-			LeftContainer:new({
-				dimen = Geom:new({ w = cols.habits_width, h = cols.column_heigth }),
-				habit_text,
-			}),
-		})
-	)
+	table.insert(habitRow, genHabitCell(habit_text, cols))
 
 	table.insert(
 		habitRow,
