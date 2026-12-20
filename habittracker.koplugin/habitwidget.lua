@@ -4,6 +4,7 @@ local VerticalGroup = require("ui/widget/verticalgroup")
 local InputContainer = require("ui/widget/container/inputcontainer")
 local FrameContainer = require("ui/widget/container/framecontainer")
 local HabitButton = require("habitbutton")
+local HabitStorage = require("habitstorage")
 local CenterContainer = require("ui/widget/container/centercontainer")
 local LeftContainer = require("ui/widget/container/leftcontainer")
 local LineWidget = require("ui/widget/linewidget")
@@ -19,10 +20,7 @@ local datetime = require("datetime")
 local Screen = Device.screen
 
 --Beispiel Habits
-local habits = {
-	{ name = "Lesen", done = { ["2026-12-07"] = true, ["2026-12-10"] = true, ["2026-12-13"] = true } },
-	{ name = "Meditieren", done = { ["2026-12-09"] = true, ["2026-12-11"] = true, ["2026-12-12"] = true } },
-}
+local habits = {}
 
 local HabitWidget = InputContainer:extend({})
 
@@ -185,6 +183,7 @@ end
 function HabitWidget:init()
 	local screen_size = Screen:getSize()
 	self.covers_fullscreen = true -- hint for UIManager:_repaint()
+	habits = HabitStorage.load()
 	self[1] = FrameContainer:new({
 		width = screen_size.w,
 		height = screen_size.h,
@@ -238,6 +237,7 @@ end
 
 function HabitWidget:onClose()
 	UIManager:close(self)
+	HabitStorage.save(habits)
 end
 
 return HabitWidget
