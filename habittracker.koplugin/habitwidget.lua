@@ -3,6 +3,7 @@ local Button = require("ui/widget/button")
 local HorizontalGroup = require("ui/widget/horizontalgroup")
 local VerticalGroup = require("ui/widget/verticalgroup")
 local InputContainer = require("ui/widget/container/inputcontainer")
+local InputDialog = require("ui/widget/inputdialog")
 local FrameContainer = require("ui/widget/container/framecontainer")
 local HabitButton = require("habitbutton")
 local HabitStorage = require("habitstorage")
@@ -22,6 +23,7 @@ local Screen = Device.screen
 
 --Beispiel Habits
 local habits = {}
+local screen_size = 0
 
 local HabitWidget = InputContainer:extend({})
 
@@ -182,9 +184,13 @@ local function genHabitRow(habit, cols, parent)
 end
 
 function HabitWidget:init()
-	local screen_size = Screen:getSize()
+	screen_size = Screen:getSize()
 	self.covers_fullscreen = true -- hint for UIManager:_repaint()
 	habits = HabitStorage.load()
+	self:genWidget()
+end
+
+function HabitWidget:genWidget()
 	self[1] = FrameContainer:new({
 		width = screen_size.w,
 		height = screen_size.h,
@@ -193,6 +199,42 @@ function HabitWidget:init()
 		padding = 0,
 		self:getHabitContent(screen_size.w),
 	})
+end
+
+function HabitWidget:openCreateDialog()
+	local createDialog
+	createDialog = InputDialog:new({
+		title = _("Create Habit"),
+		input_hint = _("Habit name"),
+		-- A description shown above the input.
+		description = _("Display name for the habit."),
+		-- text_type = "password",
+		buttons = {
+			{
+				{
+					text = _("Cancel"),
+					id = "close",
+					callback = function()
+						UIManager:close(createDialog)
+					end,
+				},
+				{
+					text = _("Save"),
+					-- button with is_enter_default set to true will be
+					-- triggered after user press the enter key from keyboard
+					is_enter_default = true,
+					callback = function()
+						table.insert(habits, { name = createDialog:getInputText(), done = {} })
+						UIManager:close(createDialog)
+						self:genWidget()
+						UIManager:setDirty(self, "ui")
+					end,
+				},
+			},
+		},
+	})
+	UIManager:show(createDialog)
+	createDialog:onShowKeyboard()
 end
 
 function HabitWidget:getHabitContent(width)
@@ -233,9 +275,12 @@ function HabitWidget:genHabitTable(width)
 		verticalgroup,
 		Button:new({
 			text = _("Add Habit +"),
-			-- callback = ,
+			callback = function()
+				self:openCreateDialog()
+			end,
 			width = table_width,
 			bordersize = Size.line.thick,
+			radius = Size.radius.button,
 			--background = Blitbuffer.COLOR_DARK_GRAY,
 		})
 	)
