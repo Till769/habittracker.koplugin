@@ -1,4 +1,5 @@
 local Blitbuffer = require("ffi/blitbuffer")
+local Button = require("ui/widget/button")
 local HorizontalGroup = require("ui/widget/horizontalgroup")
 local VerticalGroup = require("ui/widget/verticalgroup")
 local InputContainer = require("ui/widget/container/inputcontainer")
@@ -218,14 +219,26 @@ end
 function HabitWidget:genHabitTable(width)
 	local verticalgroup = VerticalGroup:new({ align = "left" })
 	local table_padding = Size.padding.large
+	local table_width = width - 2 * table_padding
 
-	local cols = genColumns(width - 2 * table_padding)
+	local cols = genColumns(table_width)
 
 	table.insert(verticalgroup, genHabitHeader(cols))
 
 	for i, habit in ipairs(habits) do
 		table.insert(verticalgroup, genHabitRow(habit, cols, self))
 	end
+
+	table.insert(
+		verticalgroup,
+		Button:new({
+			text = _("Add Habit +"),
+			-- callback = ,
+			width = table_width,
+			bordersize = Size.line.thick,
+			--background = Blitbuffer.COLOR_DARK_GRAY,
+		})
+	)
 
 	return FrameContainer:new({
 		padding_left = table_padding,
