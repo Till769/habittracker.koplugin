@@ -18,7 +18,9 @@ function HabitStorage.load()
 		return {}
 	end
 	local habits_json = Util.readFromFile(path)
-	return JSON.decode(habits_json)
+	local ok, result = pcall(JSON.decode, habits_json)
+
+	return (ok and type(result) == "table") and result or {}
 end
 
 return HabitStorage
