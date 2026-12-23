@@ -10,6 +10,7 @@ local HabitStorage = require("habitstorage")
 local CenterContainer = require("ui/widget/container/centercontainer")
 local LeftContainer = require("ui/widget/container/leftcontainer")
 local LineWidget = require("ui/widget/linewidget")
+local InfoMessage = require("ui/widget/infomessage")
 local TextWidget = require("ui/widget/textwidget")
 local TitleBar = require("ui/widget/titlebar")
 local UIManager = require("ui/uimanager")
@@ -19,11 +20,8 @@ local Size = require("ui/size")
 local Device = require("device")
 local _ = require("gettext")
 local datetime = require("datetime")
+local random = require("random")
 local Screen = Device.screen
-
---Beispiel Habits
-local habits = {}
-local screen_size = 0
 
 local HabitWidget = InputContainer:extend({})
 
@@ -184,20 +182,21 @@ local function genHabitRow(habit, cols, parent)
 end
 
 function HabitWidget:init()
-	screen_size = Screen:getSize()
+	self.screen_size = Screen:getSize()
 	self.covers_fullscreen = true -- hint for UIManager:_repaint()
-	habits = HabitStorage.load()
+	self.habits, self.err_msg = HabitStorage.load()
+	self.habits = self.habits or {}
 	self:genWidget()
 end
 
 function HabitWidget:genWidget()
 	self[1] = FrameContainer:new({
-		width = screen_size.w,
-		height = screen_size.h,
+		width = self.screen_size.w,
+		height = self.screen_size.h,
 		background = Blitbuffer.COLOR_WHITE,
 		bordersize = 0,
 		padding = 0,
-		self:getHabitContent(screen_size.w),
+		self:getHabitContent(self.screen_size.w),
 	})
 end
 
@@ -224,8 +223,18 @@ function HabitWidget:openCreateDialog()
 					-- triggered after user press the enter key from keyboard
 					is_enter_default = true,
 					callback = function()
-						table.insert(habits, { name = createDialog:getInputText(), done = {} })
-						UIManager:close(createDialog)
+						if string.len(createDialog:getInputText()) < 1 then
+							local dialog = InfoMessage:new({
+								text = _("Name must not be empty"),
+							})
+							UIManager:show(dialog)
+						else
+							table.insert(
+								self.habits,
+								{ name = createDialog:getInputText(), done = {}, id = random.uuid(true) }
+							)
+							UIManager:close(createDialog)
+						end
 						self:genWidget()
 						UIManager:setDirty(self, "ui")
 					end,
@@ -267,7 +276,7 @@ function HabitWidget:genHabitTable(width)
 
 	table.insert(verticalgroup, genHabitHeader(cols))
 
-	for i, habit in ipairs(habits) do
+	for i, habit in ipairs(self.habits) do
 		table.insert(verticalgroup, genHabitRow(habit, cols, self))
 	end
 
@@ -281,7 +290,6 @@ function HabitWidget:genHabitTable(width)
 			width = table_width,
 			bordersize = Size.line.thick,
 			radius = Size.radius.button,
-			--background = Blitbuffer.COLOR_DARK_GRAY,
 		})
 	)
 
@@ -293,9 +301,20 @@ function HabitWidget:genHabitTable(width)
 	})
 end
 
+function HabitWidget:onShow()
+	if self.err_msg then
+		local errorMsg = InfoMessage:new({
+			text = _(self.err_msg),
+		})
+		UIManager:show(errorMsg)
+	end
+end
+
 function HabitWidget:onClose()
 	UIManager:close(self)
-	HabitStorage.save(habits)
+	if not self.err_msg then
+		HabitStorage.save(self.habits)
+	end
 end
 
 return HabitWidget

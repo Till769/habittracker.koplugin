@@ -19,9 +19,9 @@ Each habit is an object with the following fields:
 - id: String, created at runtime
 - name: String, must not be empty
 - done: Object, keys are date strings, values are always true
-Any other structure is invalid. File is not loaded and the function returns nil.
+Any other structure is invalid. File is not loaded and the function returns nil and error message.
 
-If the file not exists, then an empty result ist returnd
+If the file does not exist, an empty array is returned
 
 Example:
 { "id": "a1b2", "name": "Lesen", "done": { "2026-12-10": true } }
