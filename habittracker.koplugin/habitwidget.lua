@@ -3,6 +3,7 @@ local HorizontalGroup = require("ui/widget/horizontalgroup")
 local VerticalGroup = require("ui/widget/verticalgroup")
 local InputContainer = require("ui/widget/container/inputcontainer")
 local InputDialog = require("ui/widget/inputdialog")
+local ButtonDialog = require("ui/widget/buttondialog")
 local FrameContainer = require("ui/widget/container/framecontainer")
 local HabitStorage = require("habitstorage")
 local HabitLayout = require("habitlayout")
@@ -115,6 +116,45 @@ function HabitWidget:genWidget()
 	})
 end
 
+function HabitWidget:openHabitDialog()
+	local button_dialog = ButtonDialog:new({
+		buttons = {
+			{
+				{
+					text = "First row, left side",
+					callback = function() end,
+					hold_callback = function() end,
+				},
+				{
+					text = "First row, middle",
+					callback = function() end,
+				},
+				{
+					text = "First row, right side",
+					callback = function() end,
+				},
+			},
+			{
+				{
+					text = "Second row, full span",
+					callback = function() end,
+				},
+			},
+			{
+				{
+					text = "Third row, left side",
+					callback = function() end,
+				},
+				{
+					text = "Third row, right side",
+					callback = function() end,
+				},
+			},
+		},
+	})
+
+	UIManager:show(button_dialog)
+end
 function HabitWidget:openCreateDialog()
 	local createDialog
 	createDialog = InputDialog:new({
@@ -193,6 +233,9 @@ function HabitWidget:genHabitMenu(menuHeight, menuWidth, cols, table_width)
 		table_width = table_width,
 		on_add = function()
 			self:openCreateDialog()
+		end,
+		on_hold = function()
+			self:openHabitDialog()
 		end,
 	})
 	return self.menu

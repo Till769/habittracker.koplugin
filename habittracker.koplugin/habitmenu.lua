@@ -4,6 +4,7 @@ local HorizontalGroup = require("ui/widget/horizontalgroup")
 local Font = require("ui/font")
 local HabitLayout = require("habitlayout")
 local HabitButton = require("habitbutton")
+local HabitName = require("habitname")
 local TextWidget = require("ui/widget/textwidget")
 local UIManager = require("ui/uimanager")
 local Size = require("ui/size")
@@ -16,14 +17,25 @@ local HabitMenu = Menu:extend({
 	is_popout = false,
 })
 
-local function genHabitRow(habit, cols, parent)
+local function genHabitRow(habit, cols, parent, on_hold)
 	local habitRow = HorizontalGroup:new({})
 	local habit_text = TextWidget:new({
 		text = habit.name,
 		face = Font:getFace("smallinfofont"),
 	})
 
-	table.insert(habitRow, HabitLayout.genHabitCell(habit_text, cols))
+	--table.insert(habitRow, HabitLayout.genHabitCell(habit_text, cols))
+	local habitNameContainer = HabitLayout.genHabitCell(habit_text, cols)
+	table.insert(
+		habitRow,
+		HabitName:new({
+			child = habitNameContainer,
+			width = habitNameContainer:getSize().w,
+			height = habitNameContainer:getSize().h,
+			on_hold = on_hold,
+			show_parent = parent,
+		})
+	)
 
 	table.insert(
 		habitRow,
@@ -87,7 +99,7 @@ function HabitMenu:updateItems(select_number, no_recalculate_dimen)
 
 			break
 		end
-		table.insert(self.item_group, genHabitRow(item, self.cols, self.show_parent))
+		table.insert(self.item_group, genHabitRow(item, self.cols, self.show_parent, self.on_hold))
 	end
 
 	self:updatePageInfo(1)
