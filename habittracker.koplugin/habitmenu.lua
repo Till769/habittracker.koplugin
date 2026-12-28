@@ -34,6 +34,7 @@ local function genHabitRow(habit, cols, parent, on_hold)
 			height = habitNameContainer:getSize().h,
 			on_hold = on_hold,
 			show_parent = parent,
+			habit = habit,
 		})
 	)
 

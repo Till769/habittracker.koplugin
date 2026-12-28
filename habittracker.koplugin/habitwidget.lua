@@ -116,37 +116,28 @@ function HabitWidget:genWidget()
 	})
 end
 
-function HabitWidget:openHabitDialog()
-	local button_dialog = ButtonDialog:new({
+function HabitWidget:openHabitDialog(habit)
+	local button_dialog
+	button_dialog = ButtonDialog:new({
 		buttons = {
 			{
 				{
-					text = "First row, left side",
-					callback = function() end,
-					hold_callback = function() end,
+					text = "Edit habit",
+					callback = function()
+						self:openEditDialog(habit)
+						UIManager:close(button_dialog)
+					end,
 				},
+			},
+			{
 				{
-					text = "First row, middle",
-					callback = function() end,
-				},
-				{
-					text = "First row, right side",
+					text = "Delete habit",
 					callback = function() end,
 				},
 			},
 			{
 				{
-					text = "Second row, full span",
-					callback = function() end,
-				},
-			},
-			{
-				{
-					text = "Third row, left side",
-					callback = function() end,
-				},
-				{
-					text = "Third row, right side",
+					text = "Cancel",
 					callback = function() end,
 				},
 			},
@@ -155,6 +146,50 @@ function HabitWidget:openHabitDialog()
 
 	UIManager:show(button_dialog)
 end
+
+function HabitWidget:openEditDialog(habit)
+	local editDialog
+	editDialog = InputDialog:new({
+		title = _("Edit Habit"),
+		input = habit.name,
+		-- A description shown above the input.
+		description = _("Display name for the habit."),
+		-- text_type = "password",
+		buttons = {
+			{
+				{
+					text = _("Cancel"),
+					id = "close",
+					callback = function()
+						UIManager:close(editDialog)
+					end,
+				},
+				{
+					text = _("Save"),
+					-- button with is_enter_default set to true will be
+					-- triggered after user press the enter key from keyboard
+					is_enter_default = true,
+					callback = function()
+						if string.len(editDialog:getInputText()) < 1 then
+							local dialog = InfoMessage:new({
+								text = _("Name must not be empty"),
+							})
+							UIManager:show(dialog)
+						else
+							habit.name = editDialog:getInputText()
+							UIManager:close(editDialog)
+						end
+						self.menu:updateItems()
+						UIManager:setDirty(self, "ui")
+					end,
+				},
+			},
+		},
+	})
+	UIManager:show(editDialog)
+	editDialog:onShowKeyboard()
+end
+
 function HabitWidget:openCreateDialog()
 	local createDialog
 	createDialog = InputDialog:new({
@@ -234,8 +269,8 @@ function HabitWidget:genHabitMenu(menuHeight, menuWidth, cols, table_width)
 		on_add = function()
 			self:openCreateDialog()
 		end,
-		on_hold = function()
-			self:openHabitDialog()
+		on_hold = function(habit)
+			self:openHabitDialog(habit)
 		end,
 	})
 	return self.menu

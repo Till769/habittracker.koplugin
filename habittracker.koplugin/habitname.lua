@@ -6,6 +6,7 @@ local UIManager = require("ui/uimanager")
 local HabitName = InputContainer:extend({
 	size = nil,
 	on_hold = nil,
+	habit = nil,
 })
 
 function HabitName:init()
@@ -35,7 +36,7 @@ function HabitName:onHoldHabit()
 	end)
 
 	if self.on_hold then
-		self.on_hold()
+		self.on_hold(self.habit)
 	end
 	return true
 end
