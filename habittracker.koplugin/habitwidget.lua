@@ -1,4 +1,5 @@
 local Blitbuffer = require("ffi/blitbuffer")
+local ConfirmBox = require("ui/widget/confirmbox")
 local HorizontalGroup = require("ui/widget/horizontalgroup")
 local VerticalGroup = require("ui/widget/verticalgroup")
 local InputContainer = require("ui/widget/container/inputcontainer")
@@ -132,7 +133,10 @@ function HabitWidget:openHabitDialog(habit)
 			{
 				{
 					text = "Delete habit",
-					callback = function() end,
+					callback = function()
+						self:openDeleteDialog(habit)
+						UIManager:close(button_dialog)
+					end,
 				},
 			},
 			{
@@ -145,6 +149,23 @@ function HabitWidget:openHabitDialog(habit)
 	})
 
 	UIManager:show(button_dialog)
+end
+
+function HabitWidget:openDeleteDialog(habit)
+	local deleteDialog
+	deleteDialog = ConfirmBox:new({
+		text = _("Delete Habit: ") .. habit.name,
+		ok_text = _("Delete"),
+		ok_callback = function()
+			for i, h in ipairs(self.habits) do
+				if h.id == habit.id then
+					table.remove(self.habits, i)
+				end
+			end
+			self.menu:updateItems()
+		end,
+	})
+	UIManager:show(deleteDialog)
 end
 
 function HabitWidget:openEditDialog(habit)
