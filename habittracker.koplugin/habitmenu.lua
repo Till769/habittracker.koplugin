@@ -62,7 +62,7 @@ function HabitMenu:_recalculateDimen(no_recalculate_dimen)
 		perpage = 1
 	end
 	self.perpage = perpage
-	self.page_num = self:getPageNumber(#self.item_table + 1) -- Add Button
+	self.page_num = math.ceil((#self.item_table + 1) / self.perpage) -- Add Button
 	if self.page > self.page_num then
 		self.page = self.page_num
 	end
