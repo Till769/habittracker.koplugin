@@ -14,6 +14,7 @@ local HabitButton = InputContainer:extend({
 	size = nil,
 	checked = false,
 	callback = nil,
+	confirm = nil,
 	show_parent = nil,
 })
 
@@ -46,7 +47,20 @@ function HabitButton:paintTo(bb, x, y)
 end
 
 function HabitButton:onTapHabit()
-	self.checked = not self.checked
+	local target = not self.checked
+	if self.confirm then
+		self.confirm(target, function()
+			self:switchChecked(target)
+		end)
+	else
+		self:switchChecked(target)
+	end
+
+	return true
+end
+
+function HabitButton:switchChecked(checked)
+	self.checked = checked
 
 	UIManager:setDirty(self.show_parent or "all", function()
 		return "ui", self.dimen
@@ -55,7 +69,6 @@ function HabitButton:onTapHabit()
 	if self.callback then
 		self.callback(self.checked)
 	end
-	return true
 end
 
 return HabitButton

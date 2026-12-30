@@ -1,5 +1,6 @@
 local Menu = require("ui/widget/menu")
 local Button = require("ui/widget/button")
+local ConfirmBox = require("ui/widget/confirmbox")
 local HorizontalGroup = require("ui/widget/horizontalgroup")
 local Font = require("ui/font")
 local HabitLayout = require("habitlayout")
@@ -38,6 +39,7 @@ local function genHabitRow(habit, cols, parent, on_hold)
 		})
 	)
 
+	local today_key = os.date("%Y-%m-%d")
 	table.insert(
 		habitRow,
 		HabitLayout.genDayCells(cols, function(day)
@@ -48,6 +50,12 @@ local function genHabitRow(habit, cols, parent, on_hold)
 				callback = function(checked)
 					habit.done[day.key] = checked and true or nil
 				end,
+				confirm = today_key ~= day.key and function(target_checked, on_ok)
+					UIManager:show(ConfirmBox:new({
+						text = _("Change a day that has passed?"),
+						ok_callback = on_ok,
+					}))
+				end or nil,
 			})
 		end)
 	)
